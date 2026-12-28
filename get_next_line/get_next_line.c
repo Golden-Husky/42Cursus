@@ -6,7 +6,7 @@
 /*   By: rsangjan <rsangjan@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/29 03:05:18 by rsangjan          #+#    #+#             */
-/*   Updated: 2026/12/29 03:49:58 by rsangjan         ###   ########.fr       */
+/*   Updated: 2026/12/29 04:00:24 by rsangjan         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,6 +18,11 @@ char	*get_next_line(int fd)
 	ssize_t	byte_read;
 	char	*joined;
 	char	*buffer;
+	char	*new_line;
+	size_t	line_len;
+	char	*line;
+	size_t	i;
+	char	*rest;
 
 	if (fd < 0 || BUFFER_SIZE <= 0)
 		return (NULL);
@@ -59,5 +64,35 @@ char	*get_next_line(int fd)
 		stash = joined;
 	}
 	free(buffer);
-	return (NULL);
+
+	new_line = ft_strchr(stash, '\n');
+	if (new_line != NULL)
+		line_len = (new_line - stash) + 1;
+	else
+		line_len = ft_strlen(stash);
+	line = malloc(line_len + 1);
+	if (line == NULL)
+	{
+		free(stash);
+		stash = NULL;
+		return (NULL);
+	}
+	i = 0;
+	while (i < line_len)
+	{
+		line[i] = stash[i];
+		i++;
+	}
+	line[i] = '\0';
+	rest = ft_strdup(stash + line_len);
+	if (rest == NULL)
+	{
+		free(line);
+		free(stash);
+		stash = NULL;
+		return(NULL);
+	}
+	free(stash);
+	stash = rest;
+	return (line);
 }
