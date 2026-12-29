@@ -12,6 +12,31 @@
 
 #include "get_next_line.h"
 
+static char	*extract_line(char *stash)
+{
+	char	*new_line;
+	size_t	line_len;
+	char	*line;
+	size_t	i;
+
+	new_line = ft_strchr(stash, '\n');
+	if (new_line != NULL)
+		line_len = (new_line - stash) + 1;
+	else
+		line_len = ft_strlen(stash);
+	line = malloc(line_len + 1);
+	if (line == NULL)
+		return (NULL);
+	i = 0;
+	while (i < line_len)
+	{
+		line[i] = stash[i];
+		i++;
+	}
+	line[i] = '\0';
+	return (line);
+}
+
 static char	*read_to_stash(int fd, char *stash)
 {
 	ssize_t	byte_read;
@@ -22,7 +47,6 @@ static char	*read_to_stash(int fd, char *stash)
 	if (buffer == NULL)
 	{
 		free(stash);
-		stash = NULL;
 		return (NULL);
 	}
 	while (ft_strchr(stash, '\n') == NULL)
@@ -32,7 +56,6 @@ static char	*read_to_stash(int fd, char *stash)
 		{
 			free(stash);
 			free(buffer);
-			stash = NULL;
 			return (NULL);
 		}
 		if (byte_read == 0)
@@ -43,7 +66,6 @@ static char	*read_to_stash(int fd, char *stash)
 		{
 			free(stash);
 			free(buffer);
-			stash = NULL;
 			return (NULL);
 		}
 		free(stash);
@@ -56,11 +78,8 @@ static char	*read_to_stash(int fd, char *stash)
 char	*get_next_line(int fd)
 {
 	static char	*stash;
-	char	*new_line;
-	size_t	line_len;
-	char	*line;
-	size_t	i;
 	char	*rest;
+	char	*line;
 
 	if (fd < 0 || BUFFER_SIZE <= 0)
 		return (NULL);
@@ -79,26 +98,14 @@ char	*get_next_line(int fd)
 		stash = NULL;
 		return (NULL);
 	}
-	new_line = ft_strchr(stash, '\n');
-	if (new_line != NULL)
-		line_len = (new_line - stash) + 1;
-	else
-		line_len = ft_strlen(stash);
-	line = malloc(line_len + 1);
+	line = extract_line(stash);
 	if (line == NULL)
 	{
 		free(stash);
 		stash = NULL;
 		return (NULL);
 	}
-	i = 0;
-	while (i < line_len)
-	{
-		line[i] = stash[i];
-		i++;
-	}
-	line[i] = '\0';
-	rest = ft_strdup(stash + line_len);
+	rest = ft_strdup(stash + ft_strlen(line));
 	if (rest == NULL)
 	{
 		free(line);
