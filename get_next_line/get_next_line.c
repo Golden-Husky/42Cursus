@@ -1,0 +1,103 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   get_next_line.c                                    :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: rsangjan <rsangjan@student.42.fr>          +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/12/29 03:05:18 by rsangjan          #+#    #+#             */
+/*   Updated: 2026/12/29 04:00:24 by rsangjan         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
+#include "get_next_line.h"
+
+char	*get_next_line(int fd)
+{
+	static char	*stash;
+	ssize_t	byte_read;
+	char	*joined;
+	char	*buffer;
+	char	*new_line;
+	size_t	line_len;
+	char	*line;
+	size_t	i;
+	char	*rest;
+
+	if (fd < 0 || BUFFER_SIZE <= 0)
+		return (NULL);
+	if (stash == NULL)
+	{
+		stash = ft_strdup("");
+		if (stash == NULL)
+			return (NULL);
+	}
+	buffer = malloc(BUFFER_SIZE + 1);
+	if (buffer == NULL)
+	{
+		free(stash);
+		stash = NULL;
+		return (NULL);
+	}
+	while (ft_strchr(stash, '\n') == NULL)
+	{
+		byte_read = read(fd, buffer, BUFFER_SIZE);
+		if (byte_read == -1)
+		{
+			free(stash);
+			free(buffer);
+			stash = NULL;
+			return (NULL);
+		}
+		if (byte_read == 0)
+			break;
+		buffer[byte_read] = '\0';
+		joined = ft_strjoin(stash, buffer);
+		if (joined == NULL)
+		{
+			free(stash);
+			free(buffer);
+			stash = NULL;
+			return (NULL);
+		}
+		free(stash);
+		stash = joined;
+	}
+	free(buffer);
+	if (stash[0] == '\0')
+	{
+		free(stash);
+		stash = NULL;
+		return (NULL);
+	}
+	new_line = ft_strchr(stash, '\n');
+	if (new_line != NULL)
+		line_len = (new_line - stash) + 1;
+	else
+		line_len = ft_strlen(stash);
+	line = malloc(line_len + 1);
+	if (line == NULL)
+	{
+		free(stash);
+		stash = NULL;
+		return (NULL);
+	}
+	i = 0;
+	while (i < line_len)
+	{
+		line[i] = stash[i];
+		i++;
+	}
+	line[i] = '\0';
+	rest = ft_strdup(stash + line_len);
+	if (rest == NULL)
+	{
+		free(line);
+		free(stash);
+		stash = NULL;
+		return(NULL);
+	}
+	free(stash);
+	stash = rest;
+	return (line);
+}
