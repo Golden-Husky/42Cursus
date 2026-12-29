@@ -12,26 +12,12 @@
 
 #include "get_next_line.h"
 
-char	*get_next_line(int fd)
+static char	*read_to_stash(int fd, char *stash)
 {
-	static char	*stash;
 	ssize_t	byte_read;
-	char	*joined;
 	char	*buffer;
-	char	*new_line;
-	size_t	line_len;
-	char	*line;
-	size_t	i;
-	char	*rest;
+	char	*joined;
 
-	if (fd < 0 || BUFFER_SIZE <= 0)
-		return (NULL);
-	if (stash == NULL)
-	{
-		stash = ft_strdup("");
-		if (stash == NULL)
-			return (NULL);
-	}
 	buffer = malloc(BUFFER_SIZE + 1);
 	if (buffer == NULL)
 	{
@@ -50,7 +36,7 @@ char	*get_next_line(int fd)
 			return (NULL);
 		}
 		if (byte_read == 0)
-			break;
+			break ;
 		buffer[byte_read] = '\0';
 		joined = ft_strjoin(stash, buffer);
 		if (joined == NULL)
@@ -64,6 +50,29 @@ char	*get_next_line(int fd)
 		stash = joined;
 	}
 	free(buffer);
+	return (stash);
+}
+
+char	*get_next_line(int fd)
+{
+	static char	*stash;
+	char	*new_line;
+	size_t	line_len;
+	char	*line;
+	size_t	i;
+	char	*rest;
+
+	if (fd < 0 || BUFFER_SIZE <= 0)
+		return (NULL);
+	if (stash == NULL)
+	{
+		stash = ft_strdup("");
+		if (stash == NULL)
+			return (NULL);
+	}
+	stash = read_to_stash(fd, stash);
+	if (stash == NULL)
+		return (NULL);
 	if (stash[0] == '\0')
 	{
 		free(stash);
@@ -95,7 +104,7 @@ char	*get_next_line(int fd)
 		free(line);
 		free(stash);
 		stash = NULL;
-		return(NULL);
+		return (NULL);
 	}
 	free(stash);
 	stash = rest;
