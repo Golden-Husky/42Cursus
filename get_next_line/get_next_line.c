@@ -64,7 +64,12 @@ char	*get_next_line(int fd)
 		stash = joined;
 	}
 	free(buffer);
-
+	if (stash[0] == '\0')
+	{
+		free(stash);
+		stash = NULL;
+		return (NULL);
+	}
 	new_line = ft_strchr(stash, '\n');
 	if (new_line != NULL)
 		line_len = (new_line - stash) + 1;
