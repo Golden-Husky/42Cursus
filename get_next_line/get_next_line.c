@@ -26,6 +26,8 @@ static char	*extract_line(char *stash)
 	char	*line;
 	size_t	i;
 
+	if (stash[0] == '\0')
+		return (NULL);
 	new_line = ft_strchr(stash, '\n');
 	if (new_line != NULL)
 		line_len = (new_line - stash) + 1;
@@ -80,35 +82,21 @@ char	*get_next_line(int fd)
 	if (fd < 0 || BUFFER_SIZE <= 0)
 		return (NULL);
 	if (stash == NULL)
-	{
 		stash = ft_strdup("");
-		if (stash == NULL)
-			return (NULL);
-	}
+	if (stash == NULL)
+		return (NULL);
 	stash = read_to_stash(fd, stash);
 	if (stash == NULL)
 		return (NULL);
-	if (stash[0] == '\0')
-	{
-		free(stash);
-		stash = NULL;
-		return (NULL);
-	}
 	line = extract_line(stash);
 	if (line == NULL)
 	{
-		free(stash);
-		stash = NULL;
+		stash = free_both(stash, NULL);
 		return (NULL);
 	}
 	rest = ft_strdup(stash + ft_strlen(line));
 	if (rest == NULL)
-	{
-		free(line);
-		free(stash);
-		stash = NULL;
-		return (NULL);
-	}
+		line = free_both(line, NULL);
 	free(stash);
 	stash = rest;
 	return (line);
