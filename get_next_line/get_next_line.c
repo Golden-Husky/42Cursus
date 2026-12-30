@@ -12,6 +12,13 @@
 
 #include "get_next_line.h"
 
+static char	*free_both(char *a, char *b)
+{
+	free(a);
+	free(b);
+	return (NULL);
+}
+
 static char	*extract_line(char *stash)
 {
 	char	*new_line;
@@ -45,29 +52,18 @@ static char	*read_to_stash(int fd, char *stash)
 
 	buffer = malloc(BUFFER_SIZE + 1);
 	if (buffer == NULL)
-	{
-		free(stash);
-		return (NULL);
-	}
+		return (free_both(stash, NULL));
 	while (ft_strchr(stash, '\n') == NULL)
 	{
 		byte_read = read(fd, buffer, BUFFER_SIZE);
 		if (byte_read == -1)
-		{
-			free(stash);
-			free(buffer);
-			return (NULL);
-		}
+			return (free_both(stash, buffer));
 		if (byte_read == 0)
 			break ;
 		buffer[byte_read] = '\0';
 		joined = ft_strjoin(stash, buffer);
 		if (joined == NULL)
-		{
-			free(stash);
-			free(buffer);
-			return (NULL);
-		}
+			return (free_both(stash, buffer));
 		free(stash);
 		stash = joined;
 	}
@@ -78,8 +74,8 @@ static char	*read_to_stash(int fd, char *stash)
 char	*get_next_line(int fd)
 {
 	static char	*stash;
-	char	*rest;
-	char	*line;
+	char		*rest;
+	char		*line;
 
 	if (fd < 0 || BUFFER_SIZE <= 0)
 		return (NULL);
